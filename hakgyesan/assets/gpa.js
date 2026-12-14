@@ -33,8 +33,10 @@ function calc(){
   if(!graded.length){out.innerHTML=pass?`P 과목만 있습니다. 취득 학점 ${pass}학점 (평점 계산에서 제외)`:'성적을 고른 과목이 아직 없습니다.';$('gpTargetOut').textContent='';return}
   const all=avg(graded),maj=avg(graded.filter(r=>r.major)),max=maxOf();
   const bySem=SEMS.map(s=>[s,avg(graded.filter(r=>r.sem===s))]).filter(([,v])=>v.count);
-  const conv=t=>fmt(all.gpa/max*t);
-  out.innerHTML=`<div class="result-lead">전체 평점 평균 <strong>${fmt(all.gpa)}</strong> / ${max}</div><p class="small">평점 반영 ${all.credits}학점 · 취득 학점 ${earned}학점${pass?` (P ${pass}학점 포함)`:''}</p><div class="result-grid">${maj.count?`<span>전공 평점 <b>${fmt(maj.gpa)}</b></span>`:''}<span>${max===4.5?'4.3':'4.5'} 만점 환산 <b>${conv(max===4.5?4.3:4.5)}</b></span><span>4.0 만점 환산 <b>${conv(4)}</b></span><span>100점 환산 <b>${fmt(all.gpa/max*100,1)}</b></span></div>${bySem.length>1?`<div class="result-grid" style="margin-top:8px">${bySem.map(([s,v])=>`<span>${s} <b>${fmt(v.gpa)}</b></span>`).join('')}</div>`:''}`;
+  const alt=max===4.5?4.3:4.5,last=bySem.length?bySem[bySem.length-1][0]:'';
+  const row=(k,v)=>`<div class="gp-row"><dt>${k}</dt><span class="dots" aria-hidden="true"></span><dd>${v}</dd></div>`;
+  const pctW=x=>Math.max(0,Math.min(100,x/max*100)).toFixed(1);
+  out.innerHTML=`<div class="gp-sheet"><div class="gp-top"><span class="gp-cap">전체 평점 평균</span><span class="gp-big">${fmt(all.gpa)}<small>/ ${max}</small></span></div><div class="gp-meter" role="img" aria-label="만점 대비 ${fmt(all.gpa/max*100,1)}%"><i style="width:${pctW(all.gpa)}%"></i></div><dl class="gp-rows">${maj.count?row('전공 평점',fmt(maj.gpa)):''}${row('평점 반영 학점',all.credits+'학점')}${row('취득 학점',earned+'학점'+(pass?` (P ${pass}학점 포함)`:''))}${row(alt+' 만점 환산',fmt(all.gpa/max*alt))}${row('4.0 만점 환산',fmt(all.gpa/max*4))}${row('100점 환산',fmt(all.gpa/max*100,1))}</dl>${bySem.length>1?`<div class="gp-semlist">${bySem.map(([s,v])=>`<div class="gp-sem${s===last?' is-last':''}"><span>${s}</span><span class="bar"><i style="width:${pctW(v.gpa)}%"></i></span><b>${fmt(v.gpa)}</b></div>`).join('')}</div>`:''}</div>`;
   const t=Number($('gpTarget').value),rest=Number($('gpRest').value),to=$('gpTargetOut');
   if($('gpTarget').value&&$('gpRest').value){
     if(!Number.isFinite(t)||t<0||t>max||!Number.isFinite(rest)||rest<=0)to.innerHTML='<span class="bad">목표 평점과 남은 학점을 확인해 주세요.</span>';
@@ -52,7 +54,7 @@ $('gpReset').addEventListener('click',()=>{if(!confirm('입력한 과목을 모�
 // converter
 function conv(){const v=Number($('cvVal').value),from=Number($('cvFrom').value),o=$('cvOut');if($('cvVal').value===''){o.textContent='';return}
   if(!Number.isFinite(v)||v<0||v>from){o.innerHTML=`<span class="bad">0~${from} 사이 값을 넣어 주세요.</span>`;return}
-  o.innerHTML=`<div class="result-grid">${[4.5,4.3,4.0,100].filter(t=>t!==from).map(t=>`<span>${t===100?'100점':t.toFixed(1)+' 만점'} <b>${fmt(v/from*t,t===100?1:2)}</b></span>`).join('')}</div><p class="small">단순 비례 환산값입니다. 회사·대학원마다 자체 환산표를 쓰는 경우가 많습니다.</p>`}
+  o.innerHTML=`<dl class="gp-rows">${[4.5,4.3,4.0,100].filter(t=>t!==from).map(t=>`<div class="gp-row"><dt>${t===100?'100점':t.toFixed(1)+' 만점'}</dt><span class="dots" aria-hidden="true"></span><dd>${fmt(v/from*t,t===100?1:2)}</dd></div>`).join('')}</dl><p class="gp-note">단순 비례 환산값입니다. 회사·대학원마다 자체 환산표를 쓰는 경우가 많습니다.</p>`}
 ['cvVal','cvFrom'].forEach(id=>{$(id).addEventListener('input',conv);$(id).addEventListener('change',conv)});
 let tracked=false;$('gpCalc').addEventListener('click',()=>{calc();if(!tracked){track('calculator_result',{result_type:'gpa'});tracked=true}});
 render();conv();
