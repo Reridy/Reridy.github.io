@@ -16,7 +16,7 @@ function opt(list,val){return list.map(([v,t])=>`<option value="${v}"${String(v)
 function render(){
   $('agSystem').value=String(state.system);
   const gradeOpts=[['','성취도만(제외)'],...Array.from({length:state.system},(_,i)=>[i+1,`${i+1}등급`])];
-  rowsEl.innerHTML=state.rows.map((r,i)=>`<tr data-i="${i}"><td><select aria-label="학기" data-k="sem">${opt(SEMS.map(s=>[s,s]),r.sem)}</select></td><td><input aria-label="과목명" data-k="name" value="${esc(r.name||'')}" placeholder="과목명"></td><td><select aria-label="교과" data-k="group">${opt(GROUPS,r.group)}</select></td><td><input aria-label="학점" data-k="credit" type="number" min="0.5" step="0.5" inputmode="decimal" value="${esc(r.credit??'')}"></td><td><select aria-label="석차등급" data-k="grade">${opt(gradeOpts,r.grade)}</select></td><td><button type="button" class="ag-del" data-del="${i}" aria-label="이 과목 삭제">×</button></td></tr>`).join('');
+  rowsEl.innerHTML=state.rows.map((r,i)=>`<tr data-i="${i}"><td><select aria-label="학기" data-k="sem">${opt(SEMS.map(s=>[s,s]),r.sem)}</select></td><td><input aria-label="과목명" data-k="name" value="${esc(r.name||'')}" placeholder="과목명"></td><td><select aria-label="교과" data-k="group">${opt(GROUPS,r.group)}</select></td><td><input aria-label="학점" data-k="credit" type="number" min="0.5" step="0.5" inputmode="decimal" value="${esc(r.credit??'')}"></td><td><select aria-label="석차등급" data-k="grade">${opt(gradeOpts,r.grade)}</select></td><td><button type="button" class="ag-del" data-del="${i}" aria-label="이 과목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td></tr>`).join('');
   calc();
 }
 function wavg(list){let s=0,c=0;for(const r of list){s+=r.grade*r.credit;c+=r.credit}return{avg:c?s/c:NaN,credits:c,count:list.length}}
@@ -41,7 +41,7 @@ function calc(){
 }
 rowsEl.addEventListener('input',e=>{const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;state.rows[tr.dataset.i][k]=e.target.value;save();calc()});
 rowsEl.addEventListener('change',e=>{const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;state.rows[tr.dataset.i][k]=e.target.value;save();calc()});
-rowsEl.addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;state.rows.splice(Number(d),1);save();render()});
+rowsEl.addEventListener('click',e=>{const b=e.target.closest('[data-del]'),d=b&&b.dataset.del;if(d==null)return;state.rows.splice(Number(d),1);save();render()});
 $('agAdd').addEventListener('click',()=>{const last=state.rows[state.rows.length-1];state.rows.push({sem:last?last.sem:'1-1',name:'',group:'etc',credit:last?last.credit:4,grade:''});save();render();track('average_grade_add_row')});
 $('agSystem').addEventListener('change',e=>{state.system=Number(e.target.value)===9?9:5;state.rows.forEach(r=>{if(Number(r.grade)>state.system)r.grade=''});save();render();track('average_grade_system',{system:state.system})});
 $('agReset').addEventListener('click',()=>{if(!confirm('입력한 과목을 모두 지우고 예시로 되돌릴까요?'))return;state={system:state.system,rows:PRESET.map(([sem,name,group,credit])=>({sem,name,group,credit,grade:''}))};save();render()});
