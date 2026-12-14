@@ -20,7 +20,7 @@ function render(){
   $('gpScale').value=state.scale;
   const gopts=[['','선택'],...SCALES[state.scale].map(([k,v])=>[k,`${k} (${v})`]),['P','P (Pass)'],['NP','NP (Non-pass)']];
   const o=(list,val)=>list.map(([v,t])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${t}</option>`).join('');
-  rowsEl.innerHTML=state.rows.map((r,i)=>`<tr data-i="${i}"><td><select aria-label="학기" data-k="sem">${o(SEMS.map(s=>[s,s]),r.sem)}</select></td><td><input aria-label="과목명" data-k="name" value="${esc(r.name||'')}" placeholder="과목명"></td><td><input aria-label="학점" data-k="credit" type="number" min="0.5" step="0.5" inputmode="decimal" value="${esc(r.credit??'')}"></td><td><select aria-label="성적" data-k="grade">${o(gopts,r.grade)}</select></td><td class="gp-major"><input aria-label="전공 과목" data-k="major" type="checkbox"${r.major?' checked':''}></td><td><button type="button" class="gp-del" data-del="${i}" aria-label="이 과목 삭제">×</button></td></tr>`).join('');
+  rowsEl.innerHTML=state.rows.map((r,i)=>`<tr data-i="${i}"><td><select aria-label="학기" data-k="sem">${o(SEMS.map(s=>[s,s]),r.sem)}</select></td><td><input aria-label="과목명" data-k="name" value="${esc(r.name||'')}" placeholder="과목명"></td><td><input aria-label="학점" data-k="credit" type="number" min="0.5" step="0.5" inputmode="decimal" value="${esc(r.credit??'')}"></td><td><select aria-label="성적" data-k="grade">${o(gopts,r.grade)}</select></td><td class="gp-major"><input aria-label="전공 과목" data-k="major" type="checkbox"${r.major?' checked':''}></td><td><button type="button" class="gp-del" data-del="${i}" aria-label="이 과목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td></tr>`).join('');
   calc();
 }
 function avg(list){let s=0,c=0;for(const r of list){s+=r.p*r.credit;c+=r.credit}return{gpa:c?s/c:NaN,credits:c,count:list.length}}
@@ -46,7 +46,7 @@ function calc(){
 }
 const h=e=>{const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;state.rows[tr.dataset.i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();calc()};
 rowsEl.addEventListener('input',h);rowsEl.addEventListener('change',h);
-rowsEl.addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;state.rows.splice(Number(d),1);save();render()});
+rowsEl.addEventListener('click',e=>{const b=e.target.closest('[data-del]');const d=b&&b.dataset.del;if(d==null)return;state.rows.splice(Number(d),1);save();render()});
 $('gpAdd').addEventListener('click',()=>{const last=state.rows[state.rows.length-1];state.rows.push({sem:last?last.sem:'1-1',name:'',credit:last?last.credit:3,grade:'',major:false});save();render();track('gpa_add_row')});
 $('gpScale').addEventListener('change',e=>{state.scale=SCALES[e.target.value]?e.target.value:'4.5';state.rows.forEach(r=>{if(r.grade&&r.grade!=='P'&&r.grade!=='NP'&&pts(r.grade)==null)r.grade=''});save();render();track('gpa_scale',{scale:state.scale})});
 $('gpReset').addEventListener('click',()=>{if(!confirm('입력한 과목을 모두 지우고 예시로 되돌릴까요?'))return;state={scale:state.scale,rows:PRESET.map(mk)};save();render()});
