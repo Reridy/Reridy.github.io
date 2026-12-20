@@ -63,3 +63,4 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);f
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media(max-width:800px){.navlinks{display:none}.tools,.main,.goal-grid{grid-template-columns:1fr}.side{order:2}.fields{grid-template-columns:1fr}.hero{padding-top:48px}.calc{padding:20px}.calc h1{font-size:28px}.search-card{padding:20px}.search-copy h2{font-size:22px}.table{display:block;overflow-x:auto;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+#homeScreen ul{padding-left:20px;margin:0 0 4px}#homeScreen li{margin:6px 0;line-height:1.6}.install-btn{width:auto;padding:12px 20px}
