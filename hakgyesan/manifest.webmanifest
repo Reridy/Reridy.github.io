@@ -7,8 +7,8 @@
   "start_url": "/hakgyesan/?utm_source=homescreen",
   "scope": "/hakgyesan/",
   "display": "standalone",
-  "background_color": "#f5f7fa",
-  "theme_color": "#f5f7fa",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "/hakgyesan/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/hakgyesan/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
