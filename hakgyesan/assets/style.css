@@ -61,3 +61,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:800px){.navlinks{display:none}.main{grid-template-columns:1fr;gap:32px}.side{order:2}.field,.tool-search{grid-template-columns:104px minmax(0,1fr)}.field label,.tool-search label{padding:8px 10px;font-size:13px}.calc h1,.home h1{font-size:22px}.table{display:block;overflow-x:auto;white-space:nowrap}.tool-head,.tool{grid-template-columns:56px minmax(0,1fr)}.tool-group{padding:12px 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #homeScreen ul{padding-left:20px;margin:0 0 4px}#homeScreen li{margin:6px 0;line-height:1.6}.install-btn{width:auto;padding:12px 20px}
+.tool-head span:last-child{padding-left:0}
+table.ag-table,table.ac-table,table.gp-table{border-top:2px solid var(--ink)}
+table.ag-table th,table.ac-table th,table.gp-table th{background:var(--head);color:var(--text);font-size:13px;padding:6px 4px;border-bottom:1px solid var(--line)}
